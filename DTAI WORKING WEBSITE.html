@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTAI VivaPrep AI — Automated Mock Viva & Technical Interview Platform</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.14) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        /* AI Avatar Visualizer Rings */
+        .ai-speaking .ring-1 {
+            animation: ripple 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+        .ai-speaking .ring-2 {
+            animation: ripple 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) 0.4s infinite;
+        }
+        .ai-speaking .ring-3 {
+            animation: ripple 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) 0.8s infinite;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.65);
+                opacity: 0;
+            }
+        }
+
+        /* Equalizer bars when AI speaks */
+        .eq-bar {
+            transition: height 0.15s ease;
+        }
+        .ai-speaking .eq-bar:nth-child(1) { animation: eq 0.5s ease-in-out infinite alternate; }
+        .ai-speaking .eq-bar:nth-child(2) { animation: eq 0.4s ease-in-out 0.1s infinite alternate; }
+        .ai-speaking .eq-bar:nth-child(3) { animation: eq 0.6s ease-in-out 0.2s infinite alternate; }
+        .ai-speaking .eq-bar:nth-child(4) { animation: eq 0.35s ease-in-out 0.15s infinite alternate; }
+        .ai-speaking .eq-bar:nth-child(5) { animation: eq 0.55s ease-in-out 0.05s infinite alternate; }
+
+        @keyframes eq {
+            0% { height: 6px; }
+            100% { height: 24px; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+
+        /* Print Styles for PDF Export */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .glass-card, .glass-panel {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                color: #0f172a !important;
+            }
+            .text-slate-300, .text-slate-400 {
+                color: #334155 !important;
+            }
+            .text-white {
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-cyan-100 to-violet-200 bg-clip-text text-transparent">DTAI VivaPrep AI</span>
+                    <span class="hidden sm:inline-block ml-2 text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">v2.4 • Academic & Tech</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div id="header-status-badge" class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/70 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="header-status-text">System Ready</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast / Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Application Container -->
+    <main class="flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: SETUP & CONFIGURATION SCREEN                      -->
+        <!-- ========================================================= -->
+        <section id="view-setup" class="w-full max-w-4xl mx-auto transition-all duration-300">
+            <div class="text-center mb-8 sm:mb-10">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-medium mb-4">
+                    <svg class="w-3.5 h-3.5 text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+                    AI-Powered Oral Examination & Speech Analytics Engine
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+                    Master Your <span class="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">Viva Voce & Interviews</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                    Simulate a live video call examination with an interactive AI Examiner. Receive real-time speech transcription, speaking pace (WPM) tracking, pronunciation clarity scoring, and topic-wise gap diagnostics.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10">
+                <form id="setup-form" class="space-y-7">
+                    <!-- Candidate Name (Optional for personalized report) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="candidate-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Candidate / Student Name</label>
+                            <input type="text" id="candidate-name" placeholder="e.g., Aarav Sharma" value="Student Candidate"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition">
+                        </div>
+                        <div>
+                            <label for="question-count" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Session Length</label>
+                            <select id="question-count" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition">
+                                <option value="3">Quick Mock (3 Questions • ~3 Mins)</option>
+                                <option value="5" selected>Standard Viva (5 Questions • ~5 Mins)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 1. Select Interview Mode -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">1. Select Examination Mode</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="interview-mode" value="Academic Viva Voce" class="peer sr-only" checked>
+                                <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/80 peer-checked:border-cyan-400 peer-checked:bg-cyan-950/30 transition-all flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-white text-sm sm:text-base">Academic Viva Voce</div>
+                                        <div class="text-xs text-slate-400 mt-1">Conceptual definitions, theoretical foundations, and lab evaluation style questioning.</div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="interview-mode" value="Technical Job Interview" class="peer sr-only">
+                                <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/80 peer-checked:border-violet-400 peer-checked:bg-violet-950/30 transition-all flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-white text-sm sm:text-base">Technical Job Interview</div>
+                                        <div class="text-xs text-slate-400 mt-1">Applied problem solving, edge cases, trade-offs, and system architecture focus.</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 2. Select Subject / Domain -->
+                    <div>
+                        <label for="subject-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">2. Subject / Technical Domain</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3" id="subject-pills">
+                            <button type="button" data-subject="Data Structures & Algorithms" class="subject-btn active px-4 py-3 rounded-xl text-left text-sm font-medium border border-cyan-400 bg-cyan-500/15 text-white transition">
+                                Data Structures & Algorithms
+                            </button>
+                            <button type="button" data-subject="Operating Systems" class="subject-btn px-4 py-3 rounded-xl text-left text-sm font-medium border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition">
+                                Operating Systems
+                            </button>
+                            <button type="button" data-subject="Database Management Systems" class="subject-btn px-4 py-3 rounded-xl text-left text-sm font-medium border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition">
+                                Database Management (DBMS)
+                            </button>
+                            <button type="button" data-subject="Artificial Intelligence & ML" class="subject-btn px-4 py-3 rounded-xl text-left text-sm font-medium border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition">
+                                Artificial Intelligence & ML
+                            </button>
+                            <button type="button" data-subject="Computer Networks" class="subject-btn px-4 py-3 rounded-xl text-left text-sm font-medium border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition">
+                                Computer Networks
+                            </button>
+                            <button type="button" data-subject="Custom Topic" class="subject-btn px-4 py-3 rounded-xl text-left text-sm font-medium border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition">
+                                + Custom Topic / Project
+                            </button>
+                        </div>
+
+                        <!-- Custom Topic Input (Hidden unless Custom Topic selected) -->
+                        <div id="custom-topic-wrapper" class="hidden mt-3">
+                            <input type="text" id="custom-topic-input" placeholder="Enter your custom subject or DTAI project title (e.g., Web Development, Cloud Computing, Compiler Design)..."
+                                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-cyan-500/50 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- 3. Difficulty Level Selector -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">3. Difficulty Level</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="difficulty" value="Beginner" class="peer sr-only">
+                                <div class="py-3 px-4 rounded-xl text-center text-sm font-semibold bg-slate-900/70 border border-slate-700/80 text-slate-300 peer-checked:border-emerald-400 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300 transition">
+                                    Beginner
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="difficulty" value="Intermediate" class="peer sr-only" checked>
+                                <div class="py-3 px-4 rounded-xl text-center text-sm font-semibold bg-slate-900/70 border border-slate-700/80 text-slate-300 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/15 peer-checked:text-cyan-300 transition">
+                                    Intermediate
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="difficulty" value="Advanced" class="peer sr-only">
+                                <div class="py-3 px-4 rounded-xl text-center text-sm font-semibold bg-slate-900/70 border border-slate-700/80 text-slate-300 peer-checked:border-violet-400 peer-checked:bg-violet-500/15 peer-checked:text-violet-300 transition">
+                                    Advanced
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Hardware & Permission Notice + Start Button -->
+                    <div class="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5 text-xs text-slate-400">
+                            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>Uses Webcam & Mic locally in browser. Fallbacks enabled if hardware is unavailable.</span>
+                        </div>
+
+                        <button type="submit" id="start-viva-btn"
+                            class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>Start Video Viva</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: LIVE VIDEO CALL VIVA INTERFACE                    -->
+        <!-- ========================================================= -->
+        <section id="view-viva" class="hidden w-full flex-col gap-5">
+            <!-- Top Call Metadata Bar -->
+            <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                        LIVE VIVA
+                    </span>
+                    <div>
+                        <h2 id="viva-session-title" class="text-sm sm:text-base font-bold text-white">Data Structures & Algorithms</h2>
+                        <p id="viva-session-subtitle" class="text-xs text-slate-400">Academic Viva Voce • Intermediate</p>
+                    </div>
+                </div>
+
+                <!-- Question Progress & Timer -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400 hidden sm:inline">Progress:</span>
+                        <span id="question-progress-badge" class="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold">
+                            Question 1 of 5
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800/90 border border-slate-700 font-mono text-xs text-slate-200">
+                        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="call-timer">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Split-Screen / Grid Video Call Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- LEFT / MAIN PANEL: AI EXAMINER (7 Cols on lg) -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden min-h-[420px] sm:min-h-[480px]">
+                    <!-- Subtle background grid -->
+                    <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+
+                    <!-- Top AI Tag & Sub-topic Pill -->
+                    <div class="relative z-10 flex items-center justify-between">
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-xs font-medium text-cyan-300">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                            Prof. ARIA (DTAI Neural Examiner)
+                        </div>
+                        <span id="current-subtopic-pill" class="px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-medium">
+                            Topic: Time Complexity
+                        </span>
+                    </div>
+
+                    <!-- Center Futuristic AI Examiner Avatar with Dynamic Visualizer Rings -->
+                    <div class="relative z-10 my-6 flex flex-col items-center justify-center">
+                        <div id="ai-avatar-container" class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center">
+                            <!-- Pulse Rings (animated when .ai-speaking is active) -->
+                            <div class="ring-1 absolute inset-0 rounded-full border-2 border-cyan-400/50 pointer-events-none"></div>
+                            <div class="ring-2 absolute inset-0 rounded-full border-2 border-violet-400/40 pointer-events-none"></div>
+                            <div class="ring-3 absolute inset-0 rounded-full border border-cyan-300/30 pointer-events-none"></div>
+
+                            <!-- Outer Rotating Cyber Ring -->
+                            <div class="absolute inset-2 rounded-full border border-dashed border-cyan-400/40 animate-spin-slow"></div>
+
+                            <!-- Core Avatar Orb -->
+                            <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 border-2 border-cyan-400/70 shadow-[0_0_40px_rgba(34,211,238,0.3)] flex flex-col items-center justify-center">
+                                <!-- AI Neural Icon -->
+                                <svg class="w-11 h-11 text-cyan-300 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
+                                <!-- Dynamic Audio Equalizer Bars -->
+                                <div class="flex items-end gap-1 h-5">
+                                    <span class="eq-bar w-1 h-1.5 bg-cyan-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 h-2.5 bg-violet-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 h-3.5 bg-cyan-300 rounded-full"></span>
+                                    <span class="eq-bar w-1 h-2 bg-violet-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 h-1.5 bg-cyan-400 rounded-full"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <span id="ai-voice-status" class="mt-3 text-xs font-mono text-cyan-300/90 tracking-wide">
+                            AI Examiner Listening...
+                        </span>
+                    </div>
+
+                    <!-- Live Closed-Captions / Question Display Box -->
+                    <div class="relative z-10 rounded-2xl bg-slate-950/85 border border-slate-700/80 p-4 sm:p-5 shadow-inner">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                                Live Closed Captions • Question Prompt
+                            </span>
+                            <button type="button" id="btn-repeat-inline" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center gap-1 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                                Replay Voice
+                            </button>
+                        </div>
+                        <p id="question-caption-text" class="text-base sm:text-lg font-medium text-white leading-relaxed">
+                            Initializing examination session...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: CANDIDATE WEBCAM & SPEECH CAPTURE (5 Cols on lg) -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <!-- Candidate Video Feed Card -->
+                    <div class="glass-card rounded-3xl p-3 relative overflow-hidden aspect-video bg-slate-950 flex items-center justify-center">
+                        <video id="candidate-webcam" autoplay playsinline muted class="w-full h-full object-cover rounded-2xl transform -scale-x-100 hidden"></video>
+                        
+                        <!-- Fallback Candidate Avatar if Camera Off / Denied -->
+                        <div id="webcam-fallback" class="flex flex-col items-center justify-center text-center p-6">
+                            <div class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            </div>
+                            <p id="webcam-fallback-msg" class="text-xs font-medium text-slate-300">Camera Preview Unavailable</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Audio & Text response capture remains active</p>
+                        </div>
+
+                        <!-- Top Overlay: Candidate Name & Live WPM Badge -->
+                        <div class="absolute top-5 left-5 right-5 flex items-center justify-between pointer-events-none">
+                            <span id="video-candidate-badge" class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md border border-white/10 text-xs font-medium text-white">
+                                You (Candidate)
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="live-wpm-badge" class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-cyan-500/30 font-mono text-xs font-semibold text-cyan-300">
+                                    0 WPM
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Overlay: Mic Status Indicator -->
+                        <div class="absolute bottom-5 left-5 right-5 flex items-center justify-between pointer-events-none">
+                            <div id="mic-recording-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="speech-engine-status">Speech-to-Text Listening</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Speech-to-Text Transcription & Manual Fallback Box -->
+                    <div class="glass-card rounded-3xl p-4 sm:p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="answer-transcript-box" class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                                    Live Answer Transcript
+                                </label>
+                                <button type="button" id="btn-clear-transcript" class="text-[11px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                                    Clear Text
+                                </button>
+                            </div>
+                            <textarea id="answer-transcript-box" rows="5"
+                                placeholder="Speak clearly into your microphone... Your spoken words will appear here automatically in real-time (or you can type/edit your answer directly here)."
+                                class="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 resize-none leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+                            <span id="word-count-indicator">Words: 0 • Answer Time: 0s</span>
+                            <span class="text-cyan-400/90">Ideal Pace: 120–150 WPM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Video Call Controls Bar -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <!-- Left Hardware Toggles -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" id="btn-toggle-mic"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+                        <svg id="icon-mic-on" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                        <svg id="icon-mic-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                        <span id="label-mic">Mute Mic</span>
+                    </button>
+
+                    <button type="button" id="btn-toggle-cam"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+                        <svg id="icon-cam-on" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <svg id="icon-cam-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        <span id="label-cam">Camera Off</span>
+                    </button>
+
+                    <button type="button" id="btn-repeat-question"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span class="hidden sm:inline">Repeat Question</span>
+                    </button>
+                </div>
+
+                <!-- Right Progression & End Controls -->
+                <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
+                    <button type="button" id="btn-end-early"
+                        class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        End Viva Early
+                    </button>
+
+                    <button type="button" id="btn-submit-next"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition cursor-pointer">
+                        <span id="btn-submit-next-label">Submit Answer & Next Question</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: COMPREHENSIVE AI FEEDBACK & ANALYTICS DASHBOARD   -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="hidden w-full space-y-6">
+            <!-- Top Report Header & Action Buttons -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-2">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        DTAI Evaluation Complete
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Comprehensive Viva Performance Report</h1>
+                    <p id="report-meta-summary" class="text-sm text-slate-400 mt-1">
+                        Candidate: Student • Subject: Data Structures & Algorithms • Mode: Academic Viva Voce
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 no-print">
+                    <button type="button" id="btn-download-pdf"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Download Report (Print / PDF)
+                    </button>
+                    <button type="button" id="btn-restart-viva"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white text-sm font-bold shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Start New Viva
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 1: Overall Readiness Gauge + 4 Communication & Delivery Metric Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Circular Progress Gauge Card -->
+                <div class="lg:col-span-4 glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">Overall Viva Readiness Score</h3>
+                    
+                    <div class="relative w-44 h-44 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" stroke="rgba(148, 163, 184, 0.15)" stroke-width="10" fill="none" />
+                            <circle id="readiness-ring-circle" cx="60" cy="60" r="52" stroke="url(#scoreGradient)" stroke-width="10" stroke-linecap="round" fill="none"
+                                stroke-dasharray="326.72" stroke-dashoffset="326.72" class="transition-all duration-1000 ease-out" />
+                            <defs>
+                                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#22d3ee" />
+                                    <stop offset="100%" stop-color="#8b5cf6" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="overall-score-number" class="text-4xl font-extrabold text-white">0</span>
+                            <span class="text-xs font-mono text-slate-400">OUT OF 100</span>
+                        </div>
+                    </div>
+
+                    <div id="readiness-verdict-badge" class="mt-4 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
+                        Evaluating Performance...
+                    </div>
+                    <p id="readiness-summary-text" class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+                        Based on domain keyword accuracy, vocal fluency, and response completeness.
+                    </p>
+                </div>
+
+                <!-- 4 Communication & Delivery Metrics -->
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Metric 1: Speaking Pace (WPM) -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Speaking Pace</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="metric-wpm-value" class="text-3xl font-extrabold text-white">0</span>
+                                    <span class="text-xs font-mono text-cyan-400">WPM</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>Slow (&lt;100)</span>
+                                <span class="text-emerald-400 font-semibold">Ideal (120–150)</span>
+                                <span>Fast (&gt;170)</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div id="metric-wpm-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-700" style="width: 50%"></div>
+                            </div>
+                            <p id="metric-wpm-feedback" class="text-xs text-slate-300 mt-2.5">Balanced conversational pace suitable for oral exams.</p>
+                        </div>
+                    </div>
+
+                    <!-- Metric 2: Pronunciation & Clarity Score -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pronunciation & Clarity</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="metric-clarity-value" class="text-3xl font-extrabold text-white">0%</span>
+                                    <span id="metric-clarity-tag" class="text-xs font-semibold text-emerald-400">Clear</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div id="metric-clarity-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                            </div>
+                            <p id="metric-clarity-feedback" class="text-xs text-slate-300 mt-2.5">Computed from acoustic speech recognition confidence and articulation.</p>
+                        </div>
+                    </div>
+
+                    <!-- Metric 3: Filler Words & Hesitation -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Filler Words & Hesitation</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="metric-fillers-count" class="text-3xl font-extrabold text-white">0</span>
+                                    <span class="text-xs font-mono text-amber-400">detected</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div id="filler-words-chips" class="flex flex-wrap gap-1.5 mb-2">
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300">No filler words detected</span>
+                            </div>
+                            <p id="metric-fillers-feedback" class="text-xs text-slate-300">Minimizing "um", "uh", "like", and "basically" boosts authority.</p>
+                        </div>
+                    </div>
+
+                    <!-- Metric 4: Confidence & Eye Contact -->
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Confidence & Presence</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="metric-confidence-value" class="text-3xl font-extrabold text-white">85%</span>
+                                    <span id="metric-camera-status" class="text-xs font-medium text-violet-300">Camera Active</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div id="metric-confidence-bar" class="h-full bg-violet-400 rounded-full transition-all duration-700" style="width: 85%"></div>
+                            </div>
+                            <p id="metric-confidence-feedback" class="text-xs text-slate-300 mt-2.5">Steady visual engagement and structured response length.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Topic-Wise Performance & Lagging Areas -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Topic-Wise Mastery & Lagging Areas</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Identifies strong conceptual pillars vs. sub-topics requiring revision before your final viva.</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs">
+                        <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Strong (&ge;70%)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-400 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Lagging (&lt;70%)
+                        </span>
+                    </div>
+                </div>
+
+                <div id="topic-bars-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Actionable Study Recommendation Callout -->
+                <div id="lagging-summary-callout" class="mt-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <div>
+                        <h4 class="text-sm font-bold text-rose-200">Priority Revision Focus</h4>
+                        <p id="lagging-topics-text" class="text-xs text-rose-200/80 mt-1 leading-relaxed">
+                            Analyzing topic gaps...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Question-by-Question Detailed Breakdown -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="mb-6">
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Question-by-Question Evaluation Breakdown</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Detailed comparison of your spoken answer against expected technical keywords and ideal viva talking points.</p>
+                </div>
+
+                <div id="question-breakdown-list" class="space-y-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-800/70 py-4 text-center text-xs text-slate-500 no-print">
+        DTAI Academic Project Submission • Client-Side Web Speech & MediaStream Architecture • No External Server Required
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & QUESTION BANK                         -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * Comprehensive Curated Question Bank across CS/IT Subjects & Difficulties.
+         * Each question contains:
+         * - subtopic: Specific syllabus area for Topic-Wise Lagging Analysis
+         * - q: The prompt spoken & displayed by the AI Examiner
+         * - keywords: Core technical terms evaluated in the candidate's response
+         * - idealPoints: Key explanation points shown in the post-viva feedback
+         */
+        const QUESTION_BANK = {
+            "Data Structures & Algorithms": {
+                "Beginner": [
+                    {
+                        subtopic: "Arrays vs Linked Lists",
+                        q: "What is the primary difference between an Array and a Linked List in terms of memory allocation and element access?",
+                        keywords: ["contiguous", "memory", "random", "access", "pointer", "node", "dynamic", "index", "o(1)", "o(n)"],
+                        idealPoints: "Arrays store elements in contiguous memory allowing O(1) random access via index, whereas Linked Lists use non-contiguous nodes connected via pointers with O(n) sequential access and dynamic resizing."
+                    },
+                    {
+                        subtopic: "Stacks & Queues",
+                        q: "Explain the difference between LIFO and FIFO principles, and name one real-world computing application for each.",
+                        keywords: ["last", "first", "stack", "queue", "recursion", "undo", "scheduling", "buffer", "order"],
+                        idealPoints: "LIFO (Last-In, First-Out) is used in Stacks (e.g., function call stack, undo operations). FIFO (First-In, First-Out) is used in Queues (e.g., CPU task scheduling, print spooling)."
+                    },
+                    {
+                        subtopic: "Time Complexity",
+                        q: "What does Big-O notation represent, and why do we prefer O(log n) binary search over O(n) linear search?",
+                        keywords: ["worst", "upper", "bound", "growth", "sorted", "half", "divide", "faster", "input", "size"],
+                        idealPoints: "Big-O describes the upper bound of an algorithm's growth rate as input size scales. Binary search halves the search space each step on sorted data, drastically reducing comparisons."
+                    },
+                    {
+                        subtopic: "Trees & BST",
+                        q: "What is a Binary Search Tree, and what property must hold true for every node?",
+                        keywords: ["left", "right", "smaller", "less", "greater", "larger", "root", "subtree", "sorted"],
+                        idealPoints: "In a Binary Search Tree (BST), all nodes in the left subtree have values strictly less than the parent node, and all nodes in the right subtree have values greater than the parent node."
+                    },
+                    {
+                        subtopic: "Hashing",
+                        q: "What is a Hash Table, and what happens during a hash collision?",
+                        keywords: ["key", "value", "hash", "function", "index", "collision", "same", "chaining", "probing"],
+                        idealPoints: "A Hash Table maps keys to array indices using a hash function for average O(1) lookup. A collision occurs when two keys hash to the same index, resolved via chaining or open addressing."
+                    }
+                ],
+                "Intermediate": [
+                    {
+                        subtopic: "Graph Traversals",
+                        q: "Compare Breadth-First Search and Depth-First Search in terms of the auxiliary data structures they use and their ideal use cases.",
+                        keywords: ["queue", "stack", "recursion", "shortest", "path", "unweighted", "level", "cycle", "backtracking"],
+                        idealPoints: "BFS uses a Queue to explore level-by-level and finds the shortest path in unweighted graphs. DFS uses a Stack (or recursion) to explore deep branches, ideal for cycle detection and topological sorting."
+                    },
+                    {
+                        subtopic: "Sorting Algorithms",
+                        q: "Why does QuickSort generally outperform MergeSort in practice despite having a worse worst-case time complexity?",
+                        keywords: ["cache", "locality", "in-place", "memory", "space", "o(n^2)", "pivot", "overhead", "auxiliary"],
+                        idealPoints: "QuickSort is an in-place algorithm with O(log n) stack space and high spatial cache locality, avoiding MergeSort's O(n) auxiliary array allocation overhead."
+                    },
+                    {
+                        subtopic: "Dynamic Programming",
+                        q: "What two key properties must a problem satisfy to be solved efficiently using Dynamic Programming?",
+                        keywords: ["overlapping", "subproblems", "optimal", "substructure", "memoization", "tabulation", "cache", "recursion"],
+                        idealPoints: "A problem must exhibit Optimal Substructure (optimal solution builds from optimal sub-solutions) and Overlapping Subproblems (subproblems recur and can be cached via memoization or tabulation)."
+                    },
+                    {
+                        subtopic: "Balanced Trees",
+                        q: "Why do we need self-balancing trees like AVL or Red-Black trees instead of a standard Binary Search Tree?",
+                        keywords: ["skewed", "height", "o(n)", "o(log n)", "rotation", "balance", "worst", "degrade"],
+                        idealPoints: "Inserting sorted data into a standard BST degrades it into a skewed linked list with O(n) operations. AVL and Red-Black trees perform rotations to maintain O(log n) height."
+                    },
+                    {
+                        subtopic: "Heaps & Priority Queues",
+                        q: "How is a Binary Min-Heap represented in an array, and what is the time complexity to extract the minimum element?",
+                        keywords: ["complete", "binary", "tree", "parent", "child", "2i", "o(log n)", "heapify", "root"],
+                        idealPoints: "A Min-Heap is a complete binary tree stored compactly in an array (children at 2i+1 and 2i+2). Extracting the root takes O(log n) due to the downward heapify operation."
+                    }
+                ],
+                "Advanced": [
+                    {
+                        subtopic: "Shortest Path Algorithms",
+                        q: "Why does Dijkstra's algorithm fail on graphs with negative edge weights, and which algorithm should be used instead?",
+                        keywords: ["greedy", "visited", "negative", "bellman", "ford", "relax", "cycle", "assumption"],
+                        idealPoints: "Dijkstra greedily assumes adding an edge never decreases path cost, which fails with negative weights. Bellman-Ford relaxes all edges V-1 times and detects negative weight cycles."
+                    },
+                    {
+                        subtopic: "Amortized Analysis",
+                        q: "Explain the concept of Amortized Time Complexity using dynamic array resizing as an example.",
+                        keywords: ["average", "sequence", "doubling", "copy", "o(1)", "o(n)", "potential", "aggregate", "expensive"],
+                        idealPoints: "Amortized analysis averages the cost over a sequence of operations. Although doubling a dynamic array costs O(n) occasionally, spreading it across n insertions yields O(1) amortized insertion time."
+                    },
+                    {
+                        subtopic: "Trie & String Matching",
+                        q: "What are the advantages of using a Trie (Prefix Tree) over a Hash Map for autocomplete and prefix search features?",
+                        keywords: ["prefix", "common", "alphabetical", "lexicographical", "collision", "space", "search", "walk"],
+                        idealPoints: "A Trie shares common prefixes among words, supports O(L) prefix lookups and lexicographical traversal without hash collisions, which hash maps cannot efficiently perform."
+                    },
+                    {
+                        subtopic: "Disjoint Set Union",
+                        q: "How do Path Compression and Union by Rank optimize the Disjoint Set Union (Union-Find) data structure?",
+                        keywords: ["tree", "flatten", "root", "depth", "inverse", "ackermann", "o(1)", "kruskal", "component"],
+                        idealPoints: "Union by Rank attaches the shorter tree under the taller one, while Path Compression flattens paths during Find, achieving nearly O(1) amortized time (Inverse Ackermann function)."
+                    },
+                    {
+                        subtopic: "NP-Completeness",
+                        q: "Briefly distinguish between P, NP, and NP-Complete problem classes.",
+                        keywords: ["polynomial", "verify", "deterministic", "nondeterministic", "reduction", "hardest", "sat"],
+                        idealPoints: "P problems are solvable in polynomial time. NP problems have solutions verifiable in polynomial time. NP-Complete problems are the hardest problems in NP to which all NP problems reduce in polynomial time."
+                    }
+                ]
+            },
+            "Operating Systems": {
+                "Beginner": [
+                    {
+                        subtopic: "Processes vs Threads",
+                        q: "What is the key difference between a Process and a Thread in terms of memory space and context switching?",
+                        keywords: ["isolated", "address", "space", "shared", "heap", "stack", "lightweight", "overhead", "pcb"],
+                        idealPoints: "Processes have isolated memory address spaces and heavy context switches. Threads share the process's heap and code segment while maintaining separate stacks/registers, making them lightweight."
+                    },
+                    {
+                        subtopic: "CPU Scheduling",
+                        q: "What is the Convoy Effect in First-Come, First-Served (FCFS) CPU scheduling, and how does Shortest Job First address it?",
+                        keywords: ["long", "burst", "short", "wait", "blocking", "average", "waiting", "time", "preemptive"],
+                        idealPoints: "In FCFS, short CPU-bound processes get stuck waiting behind one long process (Convoy Effect). SJF prioritizes shorter burst times to minimize average waiting time."
+                    },
+                    {
+                        subtopic: "Deadlocks",
+                        q: "Name the four Coffman conditions that must simultaneously hold for a deadlock to occur.",
+                        keywords: ["mutual", "exclusion", "hold", "wait", "preemption", "circular", "four"],
+                        idealPoints: "The four necessary conditions are Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait."
+                    },
+                    {
+                        subtopic: "Virtual Memory",
+                        q: "What is Virtual Memory, and how does demand paging allow running programs larger than physical RAM?",
+                        keywords: ["ram", "disk", "swap", "page", "fault", "address", "illusion", "secondary"],
+                        idealPoints: "Virtual memory creates an abstraction of large contiguous memory by mapping virtual addresses to physical frames and loading pages from disk on demand when a page fault occurs."
+                    },
+                    {
+                        subtopic: "System Calls",
+                        q: "Why does an operating system separate User Mode from Kernel Mode, and what role do System Calls play?",
+                        keywords: ["privilege", "hardware", "protection", "interface", "trap", "interrupt", "security", "ring"],
+                        idealPoints: "Dual-mode operation protects critical hardware from errant user applications. System calls provide a controlled gateway (via software interrupts) to request privileged kernel services."
+                    }
+                ],
+                "Intermediate": [
+                    {
+                        subtopic: "Process Synchronization",
+                        q: "Differentiate between a Mutex and a Binary Semaphore, particularly regarding ownership.",
+                        keywords: ["lock", "ownership", "release", "signal", "wait", "thread", "synchronization", "mutual"],
+                        idealPoints: "A Mutex has strict ownership—only the thread that locked it can unlock it. A Binary Semaphore is a signaling mechanism where any thread can call signal/post."
+                    },
+                    {
+                        subtopic: "Page Replacement",
+                        q: "What is Belady's Anomaly, and which page replacement algorithm suffers from it?",
+                        keywords: ["fifo", "frames", "increase", "page", "faults", "lru", "stack", "more"],
+                        idealPoints: "Belady's Anomaly occurs when increasing the number of physical page frames paradoxically increases page faults. FIFO exhibits this, whereas stack-based algorithms like LRU do not."
+                    },
+                    {
+                        subtopic: "Thrashing",
+                        q: "What causes Thrashing in a multiprogramming operating system, and how can the Working Set model mitigate it?",
+                        keywords: ["page", "fault", "cpu", "utilization", "swap", "locality", "frames", "degree", "multiprogramming"],
+                        idealPoints: "Thrashing happens when processes lack enough frames for their active working set, causing constant page faults and plummeting CPU utilization. The Working Set model ensures enough frames are allocated before scheduling."
+                    },
+                    {
+                        subtopic: "Paging & TLB",
+                        q: "What is the purpose of a Translation Lookaside Buffer (TLB), and what happens on a TLB miss?",
+                        keywords: ["cache", "page", "table", "virtual", "physical", "hardware", "lookup", "memory"],
+                        idealPoints: "The TLB is a fast hardware associative cache storing recent virtual-to-physical page translations. On a TLB miss, the MMU walks the page table in main memory and updates the TLB."
+                    },
+                    {
+                        subtopic: "Deadlock Avoidance",
+                        q: "How does Banker's Algorithm determine whether a system state is safe?",
+                        keywords: ["safe", "sequence", "available", "max", "allocation", "need", "resource", "avoidance"],
+                        idealPoints: "Banker's Algorithm checks if there exists a safe execution sequence where each process's remaining maximum resource need can be satisfied by currently available plus previously released resources."
+                    }
+                ],
+                "Advanced": [
+                    {
+                        subtopic: "Kernel Concurrency",
+                        q: "When would a kernel developer choose a Spinlock over a sleeping Mutex?",
+                        keywords: ["busy", "wait", "context", "switch", "interrupt", "multicore", "short", "lock"],
+                        idealPoints: "Spinlocks busy-wait without sleeping, making them ideal on multicore systems when the lock hold time is shorter than two context switches, or inside interrupt handlers that cannot sleep."
+                    },
+                    {
+                        subtopic: "Copy-on-Write",
+                        q: "Explain how Copy-on-Write (CoW) optimizes the fork() system call in Unix/Linux.",
+                        keywords: ["fork", "parent", "child", "share", "read-only", "modify", "write", "duplicate", "page"],
+                        idealPoints: "CoW allows parent and child processes to initially share identical physical pages marked read-only. A physical page is copied only when either process attempts to modify it."
+                    },
+                    {
+                        subtopic: "File Systems & Journaling",
+                        q: "How do Journaling file systems like ext4 protect metadata integrity after a sudden power loss?",
+                        keywords: ["log", "write-ahead", "crash", "recovery", "consistency", "inode", "commit", "replay"],
+                        idealPoints: "Journaling writes intended metadata/data changes to a circular write-ahead log before committing them to the main file system, allowing rapid crash recovery by replaying incomplete transactions."
+                    },
+                    {
+                        subtopic: "Priority Inversion",
+                        q: "Describe the Priority Inversion problem in real-time scheduling and how Priority Inheritance solves it.",
+                        keywords: ["high", "low", "medium", "preempt", "lock", "inherit", "boost", "real-time"],
+                        idealPoints: "Priority inversion occurs when a high-priority task waits on a lock held by a low-priority task that gets preempted by a medium-priority task. Priority Inheritance temporarily boosts the low-priority task's priority."
+                    },
+                    {
+                        subtopic: "I/O & DMA",
+                        q: "How does Direct Memory Access (DMA) improve system throughput compared to Programmed I/O?",
+                        keywords: ["cpu", "controller", "bus", "transfer", "interrupt", "bypass", "block", "ram"],
+                        idealPoints: "DMA delegates block data transfers between peripherals and RAM directly to a DMA controller, freeing the CPU to execute other tasks and interrupting it only upon completion."
+                    }
+                ]
+            },
+            "Database Management Systems": {
+                "Beginner": [
+                    {
+                        subtopic: "ACID Properties",
+                        q: "What do the four letters in ACID stand for in database transaction management?",
+                        keywords: ["atomicity", "consistency", "isolation", "durability", "transaction", "rollback", "commit"],
+                        idealPoints: "ACID stands for Atomicity (all-or-nothing), Consistency (valid state transitions), Isolation (concurrent transactions don't interfere), and Durability (committed changes persist)."
+                    },
+                    {
+                        subtopic: "SQL Keys",
+                        q: "Differentiate between a Primary Key, a Candidate Key, and a Foreign Key.",
+                        keywords: ["unique", "null", "minimal", "super", "reference", "integrity", "table", "relationship"],
+                        idealPoints: "Candidate keys are minimal unique identifiers; one is chosen as the Primary Key (non-null). A Foreign Key references the Primary Key of another table to enforce referential integrity."
+                    },
+                    {
+                        subtopic: "SQL Joins",
+                        q: "Explain the difference between an INNER JOIN and a LEFT OUTER JOIN.",
+                        keywords: ["matching", "rows", "null", "left", "right", "intersection", "unmatched"],
+                        idealPoints: "INNER JOIN returns only rows with matching keys in both tables. LEFT OUTER JOIN returns all rows from the left table, filling unmatched right-table columns with NULL."
+                    },
+                    {
+                        subtopic: "Normalization Basics",
+                        q: "Why do we normalize relational database tables, and what anomalies does normalization prevent?",
+                        keywords: ["redundancy", "insertion", "update", "deletion", "anomaly", "integrity", "duplicate"],
+                        idealPoints: "Normalization decomposes tables to eliminate data redundancy and prevent Insertion, Update, and Deletion anomalies."
+                    },
+                    {
+                        subtopic: "DDL vs DML",
+                        q: "Distinguish between DDL and DML commands in SQL, giving two examples of each.",
+                        keywords: ["definition", "manipulation", "create", "alter", "drop", "select", "insert", "update", "delete", "schema"],
+                        idealPoints: "DDL (Data Definition Language) defines schema structure (CREATE, ALTER, DROP). DML (Data Manipulation Language) manages records inside tables (SELECT, INSERT, UPDATE, DELETE)."
+                    }
+                ],
+                "Intermediate": [
+                    {
+                        subtopic: "Normal Forms (3NF & BCNF)",
+                        q: "What is the difference between Third Normal Form (3NF) and Boyce-Codd Normal Form (BCNF)?",
+                        keywords: ["transitive", "dependency", "superkey", "determinant", "prime", "attribute", "functional"],
+                        idealPoints: "3NF eliminates transitive dependencies on non-prime attributes. BCNF is stricter: for every non-trivial functional dependency X -> Y, X must be a superkey."
+                    },
+                    {
+                        subtopic: "Database Indexing",
+                        q: "How does a B+ Tree index speed up range queries compared to a Hash Index?",
+                        keywords: ["sorted", "leaf", "linked", "range", "equality", "o(log n)", "pointer", "bucket"],
+                        idealPoints: "B+ Trees store sorted keys in doubly-linked leaf nodes, enabling fast range scans, whereas Hash Indexes only support exact equality lookups."
+                    },
+                    {
+                        subtopic: "Concurrency Anomalies",
+                        q: "Define Dirty Read and Phantom Read in concurrent database transactions.",
+                        keywords: ["uncommitted", "rollback", "range", "insert", "isolation", "repeatable", "read"],
+                        idealPoints: "A Dirty Read occurs when a transaction reads uncommitted data from another transaction that later rolls back. A Phantom Read occurs when re-executing a range query returns newly inserted rows."
+                    },
+                    {
+                        subtopic: "Clustered vs Non-Clustered Index",
+                        q: "How many Clustered Indexes can a table have, and how does it differ from a Non-Clustered Index?",
+                        keywords: ["one", "physical", "order", "pointer", "row", "leaf", "lookup", "storage"],
+                        idealPoints: "A table can have only one Clustered Index because it dictates the physical sort order of rows on disk. Non-Clustered Indexes store pointers back to the physical rows."
+                    },
+                    {
+                        subtopic: "NoSQL vs RDBMS",
+                        q: "When would you choose a Document-based NoSQL database like MongoDB over a traditional Relational SQL database?",
+                        keywords: ["schema", "flexible", "unstructured", "horizontal", "scaling", "sharding", "joins", "json"],
+                        idealPoints: "Document NoSQL excels when data schemas evolve rapidly, records are hierarchical/nested JSON, and massive horizontal write scaling is prioritized over complex multi-table joins."
+                    }
+                ],
+                "Advanced": [
+                    {
+                        subtopic: "MVCC",
+                        q: "How does Multi-Version Concurrency Control (MVCC) allow readers and writers to operate without blocking each other?",
+                        keywords: ["snapshot", "version", "timestamp", "lock", "read", "write", "isolation", "postgres"],
+                        idealPoints: "MVCC retains older versions of modified rows tagged with transaction IDs/timestamps, giving readers a consistent point-in-time snapshot without acquiring read locks."
+                    },
+                    {
+                        subtopic: "CAP Theorem",
+                        q: "State Brewer's CAP Theorem and explain why distributed databases must choose between CP and AP during a network partition.",
+                        keywords: ["consistency", "availability", "partition", "tolerance", "network", "split", "node"],
+                        idealPoints: "A distributed store can guarantee at most two of Consistency, Availability, and Partition Tolerance. Since network partitions are unavoidable, systems must choose between returning stale data (AP) or failing requests (CP)."
+                    },
+                    {
+                        subtopic: "Two-Phase Locking (2PL)",
+                        q: "Explain the growing and shrinking phases of Two-Phase Locking and why Strict 2PL prevents cascading rollbacks.",
+                        keywords: ["growing", "shrinking", "acquire", "release", "commit", "exclusive", "cascading", "serializability"],
+                        idealPoints: "2PL acquires all locks in the growing phase and releases them in the shrinking phase. Strict 2PL holds exclusive locks until commit/abort, preventing other transactions from reading uncommitted data."
+                    },
+                    {
+                        subtopic: "Database Sharding",
+                        q: "What is horizontal sharding, and what challenge arises when choosing a poor shard key?",
+                        keywords: ["partition", "hotspot", "skew", "distribution", "cross-shard", "join", "scale"],
+                        idealPoints: "Horizontal sharding splits rows across multiple database instances. A low-cardinality or monotonically increasing shard key causes uneven data distribution and write hotspots."
+                    },
+                    {
+                        subtopic: "Write-Ahead Logging (WAL)",
+                        q: "Explain the Write-Ahead Logging (WAL) protocol and how ARIES recovery uses Redo and Undo phases.",
+                        keywords: ["disk", "flush", "crash", "redo", "undo", "dirty", "checkpoint", "durability"],
+                        idealPoints: "WAL mandates flushing log records to stable storage before modifying data pages on disk. During crash recovery, Redo replays committed changes and Undo rolls back uncommitted transactions."
+                    }
+                ]
+            },
+            "Artificial Intelligence & ML": {
+                "Beginner": [
+                    {
+                        subtopic: "Learning Paradigms",
+                        q: "Compare Supervised, Unsupervised, and Reinforcement Learning with one practical example of each.",
+                        keywords: ["labeled", "unlabeled", "reward", "agent", "classification", "clustering", "environment"],
+                        idealPoints: "Supervised learning trains on labeled pairs (e.g., spam detection). Unsupervised learning finds hidden patterns in unlabeled data (e.g., customer clustering). Reinforcement learning learns via rewards/penalties in an environment (e.g., game playing)."
+                    },
+                    {
+                        subtopic: "Overfitting & Underfitting",
+                        q: "What is Overfitting in machine learning, and name two techniques to prevent it?",
+                        keywords: ["training", "generalize", "test", "noise", "regularization", "dropout", "cross-validation", "more data"],
+                        idealPoints: "Overfitting occurs when a model memorizes training noise and performs poorly on unseen test data. Techniques like L1/L2 regularization, Dropout, early stopping, and more training data prevent it."
+                    },
+                    {
+                        subtopic: "Classification Metrics",
+                        q: "Why is Accuracy misleading on imbalanced datasets, and how do Precision and Recall help?",
+                        keywords: ["imbalanced", "false", "positive", "negative", "precision", "recall", "f1", "minority"],
+                        idealPoints: "On imbalanced data (e.g., 99% negative), predicting all negatives gives 99% accuracy while missing all positives. Precision measures positive prediction exactness; Recall measures true positive capture rate."
+                    },
+                    {
+                        subtopic: "Gradient Descent",
+                        q: "What role does the Learning Rate play in Gradient Descent optimization?",
+                        keywords: ["step", "size", "loss", "minimum", "converge", "overshoot", "slow", "derivative"],
+                        idealPoints: "The learning rate controls step size down the loss gradient. Too small causes slow convergence; too large causes overshooting and divergence."
+                    },
+                    {
+                        subtopic: "Train-Validation-Test Split",
+                        q: "Why do we use a separate Validation set in addition to Training and Test sets?",
+                        keywords: ["hyperparameter", "tuning", "leakage", "unseen", "evaluate", "model", "selection"],
+                        idealPoints: "The validation set tunes hyperparameters and selects models without leaking test-set information, preserving the test set as an unbiased final benchmark."
+                    }
+                ],
+                "Intermediate": [
+                    {
+                        subtopic: "Bias-Variance Tradeoff",
+                        q: "Explain the Bias-Variance Tradeoff and how model complexity affects both error components.",
+                        keywords: ["bias", "variance", "underfitting", "overfitting", "complexity", "assumptions", "sensitivity"],
+                        idealPoints: "High bias stems from overly simplistic assumptions (underfitting), while high variance stems from excessive sensitivity to training fluctuations (overfitting). Increasing complexity reduces bias but increases variance."
+                    },
+                    {
+                        subtopic: "Ensemble Methods",
+                        q: "How does Bagging (like Random Forest) differ from Boosting (like XGBoost) in combining weak learners?",
+                        keywords: ["parallel", "sequential", "bootstrap", "variance", "bias", "residual", "error", "weight"],
+                        idealPoints: "Bagging trains independent models in parallel on bootstrap samples to reduce variance. Boosting trains models sequentially, where each model corrects the residual errors of prior models to reduce bias."
+                    },
+                    {
+                        subtopic: "Activation Functions",
+                        q: "Why do deep neural networks require non-linear activation functions like ReLU, and what is the Vanishing Gradient problem?",
+                        keywords: ["linear", "collapse", "sigmoid", "derivative", "zero", "relu", "backpropagation", "layer"],
+                        idealPoints: "Without non-linear activations, stacked layers collapse into a single linear transformation. Sigmoid/tanh squash gradients near zero during backpropagation (vanishing gradient), which ReLU mitigates."
+                    },
+                    {
+                        subtopic: "CNNs",
+                        q: "How do Convolutional Neural Networks (CNNs) achieve parameter sharing and translation invariance on image data?",
+                        keywords: ["kernel", "filter", "pooling", "spatial", "weights", "feature", "map", "local"],
+                        idealPoints: "CNNs slide shared small filters across image spatial dimensions to detect local features with far fewer weights than dense layers, while pooling layers provide local translation invariance."
+                    },
+                    {
+                        subtopic: "Regularization (L1 vs L2)",
+                        q: "How does L1 (Lasso) regularization differ from L2 (Ridge) regularization in terms of model weights?",
+                        keywords: ["sparse", "zero", "feature", "selection", "shrink", "penalty", "absolute", "squared"],
+                        idealPoints: "L1 adds an absolute weight penalty that drives irrelevant weights to exact zero (producing sparse feature selection), whereas L2 adds a squared penalty that smoothly shrinks all weights."
+                    }
+                ],
+                "Advanced": [
+                    {
+                        subtopic: "Transformers & Self-Attention",
+                        q: "Explain the Scaled Dot-Product Self-Attention mechanism in Transformers using Queries, Keys, and Values.",
+                        keywords: ["query", "key", "value", "softmax", "dot", "product", "scale", "parallel", "context"],
+                        idealPoints: "Self-attention computes compatibility scores via dot products of Queries and Keys, scales by sqrt(d_k), applies softmax for attention weights, and takes a weighted sum of Values to capture global token context in parallel."
+                    },
+                    {
+                        subtopic: "RAG & Hallucinations",
+                        q: "How does Retrieval-Augmented Generation (RAG) reduce Large Language Model hallucinations without retraining weights?",
+                        keywords: ["vector", "embedding", "database", "context", "grounding", "retrieval", "prompt", "knowledge"],
+                        idealPoints: "RAG embeds user queries to retrieve relevant external documents from a vector store and injects them into the LLM context window, grounding responses in factual, up-to-date sources."
+                    },
+                    {
+                        subtopic: "Batch vs Layer Normalization",
+                        q: "Why do Transformer architectures prefer Layer Normalization over Batch Normalization?",
+                        keywords: ["batch", "size", "sequence", "length", "feature", "dimension", "independent", "token"],
+                        idealPoints: "BatchNorm depends on batch statistics that fluctuate with variable sequence lengths and small batches. LayerNorm normalizes across feature dimensions independently per token."
+                    },
+                    {
+                        subtopic: "GANs vs Diffusion Models",
+                        q: "Compare Generative Adversarial Networks (GANs) and Diffusion Models in terms of training stability and generation process.",
+                        keywords: ["generator", "discriminator", "mode", "collapse", "noise", "denoise", "iterative", "stable"],
+                        idealPoints: "GANs pit a generator against a discriminator in a minimax game prone to mode collapse. Diffusion models iteratively add and learn to reverse Gaussian noise, offering superior stability and diversity."
+                    },
+                    {
+                        subtopic: "RLHF",
+                        q: "Briefly outline the three stages of aligning an LLM using Reinforcement Learning from Human Feedback (RLHF).",
+                        keywords: ["supervised", "fine-tuning", "reward", "model", "ppo", "preference", "human", "policy"],
+                        idealPoints: "RLHF involves: (1) Supervised Fine-Tuning on curated demonstrations, (2) Training a Reward Model on human pairwise preference rankings, and (3) Optimizing the LLM policy via PPO against the reward model."
+                    }
+                ]
+            },
+            "Computer Networks": {
+                "Beginner": [
+                    {
+                        subtopic: "OSI vs TCP/IP Model",
+                        q: "Name the seven layers of the OSI reference model and explain the primary responsibility of the Network Layer.",
+                        keywords: ["physical", "data", "link", "network", "transport", "session", "presentation", "application", "routing", "ip"],
+                        idealPoints: "The 7 layers are Physical, Data Link, Network, Transport, Session, Presentation, and Application. The Network Layer handles logical addressing (IP) and packet routing across networks."
+                    },
+                    {
+                        subtopic: "TCP vs UDP",
+                        q: "Compare TCP and UDP in terms of reliability, connection setup, and ideal applications.",
+                        keywords: ["connection", "handshake", "reliable", "acknowledgment", "streaming", "gaming", "header", "fast"],
+                        idealPoints: "TCP is connection-oriented and reliable via 3-way handshake, ACKs, and retransmissions (used in HTTP/file transfer). UDP is connectionless and low-latency without guarantees (used in live video/gaming)."
+                    },
+                    {
+                        subtopic: "DNS Resolution",
+                        q: "What is the role of DNS, and what happens when you type a domain name into your browser?",
+                        keywords: ["domain", "ip", "address", "cache", "resolver", "root", "tld", "authoritative"],
+                        idealPoints: "DNS translates human-readable domain names into IP addresses by querying browser/OS caches, then recursive resolvers, root, TLD, and authoritative name servers."
+                    },
+                    {
+                        subtopic: "IPv4 vs IPv6",
+                        q: "Why was IPv6 introduced, and what is the bit length of an IPv6 address compared to IPv4?",
+                        keywords: ["32", "128", "exhaustion", "address", "space", "nat", "hexadecimal"],
+                        idealPoints: "IPv6 was introduced to solve IPv4 address exhaustion, expanding address size from 32 bits (~4.3 billion) to 128 bits (~3.4 x 10^38 addresses)."
+                    },
+                    {
+                        subtopic: "MAC vs IP Address",
+                        q: "How does a MAC address differ from an IP address, and which protocol maps an IP address to a MAC address?",
+                        keywords: ["physical", "logical", "arp", "hardware", "nic", "layer", "local"],
+                        idealPoints: "A MAC address is a permanent physical hardware identifier at Layer 2, while an IP address is a hierarchical logical address at Layer 3. ARP (Address Resolution Protocol) maps IP to MAC on a LAN."
+                    }
+                ],
+                "Intermediate": [
+                    {
+                        subtopic: "TCP 3-Way Handshake",
+                        q: "Walk through the three steps of the TCP 3-Way Handshake and explain why sequence numbers are synchronized.",
+                        keywords: ["syn", "syn-ack", "ack", "sequence", "number", "connection", "initial", "isn"],
+                        idealPoints: "1) Client sends SYN with initial sequence number. 2) Server replies with SYN-ACK acknowledging client ISN and sending its own ISN. 3) Client sends ACK. Sequence numbers ensure ordered delivery and duplicate detection."
+                    },
+                    {
+                        subtopic: "HTTP vs HTTPS & TLS",
+                        q: "How does HTTPS secure web communication, and why does TLS use both asymmetric and symmetric encryption?",
+                        keywords: ["tls", "ssl", "certificate", "asymmetric", "symmetric", "session", "key", "handshake", "fast"],
+                        idealPoints: "HTTPS wraps HTTP in TLS. Asymmetric encryption authenticates the server certificate and securely exchanges a shared session key, while fast symmetric encryption encrypts bulk application traffic."
+                    },
+                    {
+                        subtopic: "Subnetting & CIDR",
+                        q: "What is CIDR notation (e.g., /24), and how many usable host IP addresses are available in a /24 IPv4 subnet?",
+                        keywords: ["mask", "254", "256", "network", "broadcast", "prefix", "bits"],
+                        idealPoints: "CIDR /24 indicates the first 24 bits identify the network prefix, leaving 8 host bits (2^8 = 256 addresses minus network and broadcast = 254 usable host IPs)."
+                    },
+                    {
+                        subtopic: "Flow vs Congestion Control",
+                        q: "Distinguish between TCP Flow Control and TCP Congestion Control.",
+                        keywords: ["receiver", "buffer", "window", "network", "router", "drop", "slow", "start"],
+                        idealPoints: "Flow Control prevents a fast sender from overwhelming a slow receiver's buffer using the advertised Receive Window. Congestion Control prevents overwhelming intermediate network routers using Congestion Window and Slow Start."
+                    },
+                    {
+                        subtopic: "DHCP",
+                        q: "Summarize the four-step DORA process used by DHCP to assign an IP address dynamically.",
+                        keywords: ["discover", "offer", "request", "acknowledge", "broadcast", "lease", "server"],
+                        idealPoints: "DHCP uses DORA: Client broadcasts Discover, Server sends Offer, Client broadcasts Request, and Server confirms with Acknowledge containing the IP lease configuration."
+                    }
+                ],
+                "Advanced": [
+                    {
+                        subtopic: "BGP Routing",
+                        q: "Why is Border Gateway Protocol (BGP) classified as a Path-Vector protocol rather than Distance-Vector or Link-State?",
+                        keywords: ["autonomous", "system", "as-path", "loop", "policy", "internet", "routing"],
+                        idealPoints: "BGP routes between Autonomous Systems (AS) across the Internet using policy-based rules and full AS-PATH lists, preventing routing loops without sharing internal topology."
+                    },
+                    {
+                        subtopic: "HTTP/2 & HTTP/3 (QUIC)",
+                        q: "How does HTTP/3 over QUIC solve the TCP Head-of-Line (HoL) blocking problem present in HTTP/2?",
+                        keywords: ["udp", "multiplexing", "stream", "packet", "loss", "head-of-line", "handshake", "0-rtt"],
+                        idealPoints: "In HTTP/2 over TCP, a single lost packet stalls all multiplexed streams. HTTP/3 runs over QUIC (UDP-based), isolating packet loss to individual streams and integrating TLS 1.3 for 0-RTT handshakes."
+                    },
+                    {
+                        subtopic: "NAT Traversal",
+                        q: "Explain how Network Address Translation (PAT/NAPT) allows multiple private LAN devices to share one public IPv4 address.",
+                        keywords: ["port", "translation", "table", "private", "public", "router", "mapping"],
+                        idealPoints: "Port Address Translation maps each internal private IP and source port pair to a unique external source port on the router's public IP, tracking sessions in a NAT translation table."
+                    },
+                    {
+                        subtopic: "CDN & Anycast",
+                        q: "How do Content Delivery Networks (CDNs) use Anycast routing to minimize user latency?",
+                        keywords: ["edge", "cache", "bgp", "nearest", "ip", "geographic", "latency"],
+                        idealPoints: "Anycast advertises the same IP prefix from multiple globally distributed edge PoPs via BGP, automatically routing user requests to the topologically nearest edge server."
+                    },
+                    {
+                        subtopic: "SYN Flood Mitigation",
+                        q: "What is a TCP SYN Flood attack, and how do SYN Cookies mitigate it without exhausting server memory?",
+                        keywords: ["half-open", "backlog", "queue", "hash", "sequence", "stateless", "ddos"],
+                        idealPoints: "A SYN Flood fills the server's half-open connection queue with spoofed SYNs. SYN Cookies encode connection state cryptographically into the initial sequence number, avoiding memory allocation until the final ACK arrives."
+                    }
+                ]
+            }
+        };
+
+        /**
+         * Dynamic Custom Topic Generator for any user-entered project/subject
+         */
+        function generateCustomTopicQuestions(customTopic, mode, difficulty) {
+            const topic = customTopic.trim() || "Software Engineering & Project Architecture";
+            return [
+                {
+                    subtopic: `${topic} — Core Architecture`,
+                    q: `Can you explain the fundamental architecture and core components of ${topic}?`,
+                    keywords: ["architecture", "component", "module", "data", "flow", "interface", "system", "design", "layer"],
+                    idealPoints: `A clear breakdown of high-level modules, data flow between components, and why this architectural pattern fits ${topic}.`
+                },
+                {
+                    subtopic: `${topic} — Design Trade-offs`,
+                    q: `What are the most critical technical trade-offs or challenges when implementing ${topic} at a ${difficulty.toLowerCase()} level?`,
+                    keywords: ["performance", "scalability", "latency", "memory", "complexity", "security", "trade-off", "bottleneck"],
+                    idealPoints: `Discussing concrete trade-offs such as latency vs. accuracy, memory footprint vs. speed, or implementation complexity.`
+                },
+                {
+                    subtopic: `${topic} — Practical Application`,
+                    q: `Walk through a real-world use case or workflow demonstrating how ${topic} solves a practical problem.`,
+                    keywords: ["input", "process", "output", "user", "example", "workflow", "problem", "solution", "result"],
+                    idealPoints: `Step-by-step explanation from user input/trigger through processing logic to measurable output or benefit.`
+                },
+                {
+                    subtopic: `${topic} — Error Handling & Edge Cases`,
+                    q: `How do you handle edge cases, invalid inputs, or system failures in ${topic}?`,
+                    keywords: ["validation", "fallback", "exception", "error", "edge", "recovery", "testing", "reliability"],
+                    idealPoints: `Highlighting input sanitization, graceful fallback mechanisms, exception handling, and boundary condition testing.`
+                },
+                {
+                    subtopic: `${topic} — Future Optimization`,
+                    q: `If you had to scale or optimize ${topic} for 10x higher load or future requirements, what improvements would you prioritize?`,
+                    keywords: ["optimize", "cache", "parallel", "async", "scale", "automation", "accuracy", "modular"],
+                    idealPoints: `Proposing concrete enhancements like caching, asynchronous execution, model/algorithmic tuning, or horizontal scaling.`
+                }
+            ];
+        }
+
+        // =========================================================
+        // APPLICATION STATE
+        // =========================================================
+        const state = {
+            candidateName: "Student Candidate",
+            mode: "Academic Viva Voce",
+            subject: "Data Structures & Algorithms",
+            difficulty: "Intermediate",
+            questionCount: 5,
+            questions: [],
+            currentIndex: 0,
+            responses: [], // Stores per-question evaluation objects
+
+            // Hardware & Speech APIs
+            mediaStream: null,
+            isMicMuted: false,
+            isCamOff: false,
+            cameraAvailable: false,
+            recognition: null,
+            isRecognizing: false,
+            speechConfidenceSum: 0,
+            speechConfidenceCount: 0,
+
+            // Timers
+            callSeconds: 0,
+            callTimerInterval: null,
+            questionStartTime: null,
+            questionTimerInterval: null,
+            currentInterimTranscript: ""
+        };
+
+        const FILLER_WORDS_LIST = ["um", "uh", "er", "ah", "like", "basically", "actually", "literally", "you know", "sort of", "kind of"];
+
+        // =========================================================
+        // UI HELPER FUNCTIONS
+        // =========================================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                info: "bg-slate-900/95 border-cyan-500/40 text-cyan-200",
+                success: "bg-slate-900/95 border-emerald-500/40 text-emerald-200",
+                warning: "bg-slate-900/95 border-amber-500/40 text-amber-200",
+                error: "bg-slate-900/95 border-rose-500/40 text-rose-200"
+            };
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span><button class="text-slate-400 hover:text-white ml-2">&times;</button>`;
+            toast.querySelector("button").onclick = () => toast.remove();
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 4500);
+        }
+
+        function switchView(viewId) {
+            ["view-setup", "view-viva", "view-dashboard"].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove("hidden");
+                    if (id === "view-viva") el.classList.add("flex");
+                } else {
+                    el.classList.add("hidden");
+                    el.classList.remove("flex");
+                }
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateHeaderStatus(text, colorClass = "bg-emerald-400") {
+            document.getElementById("header-status-text").textContent = text;
+            const dot = document.querySelector("#header-status-badge span:first-child");
+            dot.className = `w-2 h-2 rounded-full ${colorClass} animate-pulse`;
+        }
+
+        // =========================================================
+        // VIEW 1: SETUP SCREEN INTERACTIONS
+        // =========================================================
+        const subjectButtons = document.querySelectorAll(".subject-btn");
+        const customTopicWrapper = document.getElementById("custom-topic-wrapper");
+
+        subjectButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                subjectButtons.forEach(b => {
+                    b.classList.remove("active", "border-cyan-400", "bg-cyan-500/15", "text-white");
+                    b.classList.add("border-slate-700/80", "bg-slate-900/70", "text-slate-300");
+                });
+                btn.classList.add("active", "border-cyan-400", "bg-cyan-500/15", "text-white");
+                btn.classList.remove("border-slate-700/80", "bg-slate-900/70", "text-slate-300");
+
+                const selected = btn.dataset.subject;
+                state.subject = selected;
+                if (selected === "Custom Topic") {
+                    customTopicWrapper.classList.remove("hidden");
+                    document.getElementById("custom-topic-input").focus();
+                } else {
+                    customTopicWrapper.classList.add("hidden");
+                }
+            });
+        });
+
+        document.getElementById("setup-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            state.candidateName = document.getElementById("candidate-name").value.trim() || "Student Candidate";
+            state.mode = document.querySelector('input[name="interview-mode"]:checked').value;
+            state.difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            state.questionCount = parseInt(document.getElementById("question-count").value, 10);
+
+            if (state.subject === "Custom Topic") {
+                const customVal = document.getElementById("custom-topic-input").value.trim();
+                if (!customVal) {
+                    showToast("Please enter a custom topic name or select a preset subject.", "warning");
+                    document.getElementById("custom-topic-input").focus();
+                    return;
+                }
+                state.subject = customVal;
+                state.questions = generateCustomTopicQuestions(customVal, state.mode, state.difficulty).slice(0, state.questionCount);
+            } else {
+                const pool = QUESTION_BANK[state.subject][state.difficulty] || QUESTION_BANK["Data Structures & Algorithms"]["Intermediate"];
+                state.questions = pool.slice(0, state.questionCount);
+            }
+
+            state.currentIndex = 0;
+            state.responses = [];
+            state.callSeconds = 0;
+            state.speechConfidenceSum = 0;
+            state.speechConfidenceCount = 0;
+
+            // Update Viva Header Labels
+            document.getElementById("viva-session-title").textContent = state.subject;
+            document.getElementById("viva-session-subtitle").textContent = `${state.mode} • ${state.difficulty} Level`;
+            document.getElementById("video-candidate-badge").textContent = `${state.candidateName} (You)`;
+
+            switchView("view-viva");
+            updateHeaderStatus("Live Viva In Progress", "bg-rose-500");
+
+            await initMediaDevices();
+            initSpeechRecognition();
+            startCallTimer();
+            loadQuestion(0);
+        });
+
+        // =========================================================
+        // MEDIA STREAM (WEBCAM) & WEB SPEECH API (TTS + STT)
+        // =========================================================
+        async function initMediaDevices() {
+            const videoEl = document.getElementById("candidate-webcam");
+            const fallbackEl = document.getElementById("webcam-fallback");
+            const fallbackMsg = document.getElementById("webcam-fallback-msg");
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                state.cameraAvailable = false;
+                fallbackMsg.textContent = "Browser Media API Unavailable";
+                showToast("Camera API unavailable in this environment. Continuing in Audio/Text mode.", "warning");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                state.mediaStream = stream;
+                state.cameraAvailable = true;
+                state.isCamOff = false;
+                state.isMicMuted = false;
+
+                videoEl.srcObject = stream;
+                videoEl.classList.remove("hidden");
+                fallbackEl.classList.add("hidden");
+                updateHardwareButtonsUI();
+                showToast("Camera & Microphone connected successfully.", "success");
+            } catch (err) {
+                console.warn("Media device access denied or unavailable:", err);
+                state.cameraAvailable = false;
+                videoEl.classList.add("hidden");
+                fallbackEl.classList.remove("hidden");
+                fallbackMsg.textContent = "Camera Permission Denied / No Webcam";
+                showToast("Webcam unavailable or denied. Using fallback avatar & speech/text capture.", "info");
+            }
+        }
+
+        function stopMediaDevices() {
+            if (state.mediaStream) {
+                state.mediaStream.getTracks().forEach(track => track.stop());
+                state.mediaStream = null;
+            }
+            if (state.recognition && state.isRecognizing) {
+                try { state.recognition.stop(); } catch (e) {}
+                state.isRecognizing = false;
+            }
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const statusLabel = document.getElementById("speech-engine-status");
+
+            if (!SpeechRecognition) {
+                statusLabel.textContent = "Manual Typing Mode (Speech API N/A)";
+                showToast("Live Speech-to-Text isn't supported in this browser; type your answers in the box.", "info");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = "en-US";
+
+            recognition.onstart = () => {
+                state.isRecognizing = true;
+                if (!state.isMicMuted) {
+                    statusLabel.textContent = "Speech-to-Text Listening";
+                }
+            };
+
+            recognition.onresult = (event) => {
+                if (state.isMicMuted) return;
+
+                const textarea = document.getElementById("answer-transcript-box");
+                let finalChunk = "";
+                let interimChunk = "";
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    if (result.isFinal) {
+                        finalChunk += result[0].transcript + " ";
+                        if (result[0].confidence) {
+                            state.speechConfidenceSum += result[0].confidence;
+                            state.speechConfidenceCount += 1;
+                        }
+                    } else {
+                        interimChunk += result[0].transcript;
+                    }
+                }
+
+                if (finalChunk) {
+                    const currentVal = textarea.value;
+                    const spacer = currentVal && !currentVal.endsWith(" ") ? " " : "";
+                    textarea.value = currentVal + spacer + finalChunk.trim() + " ";
+                    textarea.scrollTop = textarea.scrollHeight;
+                }
+                state.currentInterimTranscript = interimChunk;
+                updateLiveAnswerStats();
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error === "not-allowed") {
+                    statusLabel.textContent = "Mic Permission Blocked • Type Answer";
+                }
+            };
+
+            recognition.onend = () => {
+                state.isRecognizing = false;
+                // Auto-restart while on viva screen and unmuted
+                const vivaVisible = !document.getElementById("view-viva").classList.contains("hidden");
+                if (vivaVisible && !state.isMicMuted) {
+                    try { recognition.start(); } catch (e) {}
+                }
+            };
+
+            state.recognition = recognition;
+            try {
+                recognition.start();
+            } catch (e) {}
+        }
+
+        // Text-to-Speech (AI Examiner Voice)
+        function speakQuestion(text) {
+            const avatarContainer = document.getElementById("ai-avatar-container");
+            const voiceStatus = document.getElementById("ai-voice-status");
+
+            if (!("speechSynthesis" in window)) {
+                voiceStatus.textContent = "AI Prompt Displayed (TTS N/A)";
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.98;
+            utterance.pitch = 1.02;
+
+            // Choose a natural English voice if available
+            const voices = window.speechSynthesis.getVoices();
+            const preferred = voices.find(v => v.lang.includes("en") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Samantha") || v.name.includes("Daniel")));
+            if (preferred) utterance.voice = preferred;
+
+            utterance.onstart = () => {
+                avatarContainer.classList.add("ai-speaking");
+                voiceStatus.textContent = "AI Examiner Speaking...";
+            };
+
+            utterance.onend = () => {
+                avatarContainer.classList.remove("ai-speaking");
+                voiceStatus.textContent = "Your Turn — Speak or Type Answer";
+            };
+
+            utterance.onerror = () => {
+                avatarContainer.classList.remove("ai-speaking");
+                voiceStatus.textContent = "Your Turn — Speak or Type Answer";
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================
+        // VIVA SESSION FLOW & REAL-TIME METRICS
+        // =========================================================
+        function startCallTimer() {
+            clearInterval(state.callTimerInterval);
+            state.callTimerInterval = setInterval(() => {
+                state.callSeconds++;
+                const mins = String(Math.floor(state.callSeconds / 60)).padStart(2, "0");
+                const secs = String(state.callSeconds % 60).padStart(2, "0");
+                document.getElementById("call-timer").textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function loadQuestion(index) {
+            const qObj = state.questions[index];
+            const total = state.questions.length;
+
+            document.getElementById("question-progress-badge").textContent = `Question ${index + 1} of ${total}`;
+            document.getElementById("current-subtopic-pill").textContent = `Topic: ${qObj.subtopic}`;
+            document.getElementById("question-caption-text").textContent = qObj.q;
+
+            // Update Submit button text on final question
+            const nextBtnLabel = document.getElementById("btn-submit-next-label");
+            if (index === total - 1) {
+                nextBtnLabel.textContent = "Submit Final Answer & View Report";
+            } else {
+                nextBtnLabel.textContent = "Submit Answer & Next Question";
+            }
+
+            // Reset answer box and per-question timer
+            document.getElementById("answer-transcript-box").value = "";
+            state.currentInterimTranscript = "";
+            state.questionStartTime = Date.now();
+
+            clearInterval(state.questionTimerInterval);
+            state.questionTimerInterval = setInterval(updateLiveAnswerStats, 1000);
+            updateLiveAnswerStats();
+
+            // Speak the question aloud
+            const introPrefix = index === 0
+                ? `Welcome ${state.candidateName}. Let's begin your ${state.subject} viva. First question: `
+                : `Next question: `;
+            speakQuestion(introPrefix + qObj.q);
+        }
+
+        function updateLiveAnswerStats() {
+            const textarea = document.getElementById("answer-transcript-box");
+            const combinedText = (textarea.value + " " + state.currentInterimTranscript).trim();
+            const words = combinedText ? combinedText.split(/\s+/).filter(Boolean).length : 0;
+            const elapsedSec = Math.max(1, Math.round((Date.now() - state.questionStartTime) / 1000));
+
+            // Calculate live WPM (only meaningful once at least 3 words are spoken)
+            const wpm = words >= 3 ? Math.round((words / elapsedSec) * 60) : 0;
+
+            document.getElementById("live-wpm-badge").textContent = `${wpm} WPM`;
+            document.getElementById("word-count-indicator").textContent = `Words: ${words} • Answer Time: ${elapsedSec}s`;
+        }
+
+        document.getElementById("answer-transcript-box").addEventListener("input", updateLiveAnswerStats);
+
+        document.getElementById("btn-clear-transcript").addEventListener("click", () => {
+            document.getElementById("answer-transcript-box").value = "";
+            state.currentInterimTranscript = "";
+            updateLiveAnswerStats();
+        });
+
+        // Hardware & Call Control Buttons
+        function updateHardwareButtonsUI() {
+            // Mic UI
+            const micOnIcon = document.getElementById("icon-mic-on");
+            const micOffIcon = document.getElementById("icon-mic-off");
+            const micLabel = document.getElementById("label-mic");
+            const statusLabel = document.getElementById("speech-engine-status");
+
+            if (state.isMicMuted) {
+                micOnIcon.classList.add("hidden");
+                micOffIcon.classList.remove("hidden");
+                micLabel.textContent = "Unmute Mic";
+                statusLabel.textContent = "Microphone Muted";
+            } else {
+                micOnIcon.classList.remove("hidden");
+                micOffIcon.classList.add("hidden");
+                micLabel.textContent = "Mute Mic";
+                statusLabel.textContent = state.recognition ? "Speech-to-Text Listening" : "Manual Typing Mode";
+            }
+
+            // Cam UI
+            const camOnIcon = document.getElementById("icon-cam-on");
+            const camOffIcon = document.getElementById("icon-cam-off");
+            const camLabel = document.getElementById("label-cam");
+            const videoEl = document.getElementById("candidate-webcam");
+            const fallbackEl = document.getElementById("webcam-fallback");
+
+            if (state.isCamOff || !state.cameraAvailable) {
+                camOnIcon.classList.add("hidden");
+                camOffIcon.classList.remove("hidden");
+                camLabel.textContent = "Camera On";
+                videoEl.classList.add("hidden");
+                fallbackEl.classList.remove("hidden");
+            } else {
+                camOnIcon.classList.remove("hidden");
+                camOffIcon.classList.add("hidden");
+                camLabel.textContent = "Camera Off";
+                videoEl.classList.remove("hidden");
+                fallbackEl.classList.add("hidden");
+            }
+        }
+
+        document.getElementById("btn-toggle-mic").addEventListener("click", () => {
+            state.isMicMuted = !state.isMicMuted;
+            if (state.mediaStream) {
+                state.mediaStream.getAudioTracks().forEach(t => t.enabled = !state.isMicMuted);
+            }
+            if (state.recognition) {
+                if (state.isMicMuted) {
+                    try { state.recognition.stop(); } catch (e) {}
+                } else {
+                    try { state.recognition.start(); } catch (e) {}
+                }
+            }
+            updateHardwareButtonsUI();
+        });
+
+        document.getElementById("btn-toggle-cam").addEventListener("click", () => {
+            if (!state.cameraAvailable) {
+                showToast("No active webcam stream detected to toggle.", "warning");
+                return;
+            }
+            state.isCamOff = !state.isCamOff;
+            if (state.mediaStream) {
+                state.mediaStream.getVideoTracks().forEach(t => t.enabled = !state.isCamOff);
+            }
+            updateHardwareButtonsUI();
+        });
+
+        const repeatQuestionHandler = () => {
+            const currentQ = state.questions[state.currentIndex];
+            if (currentQ) speakQuestion(currentQ.q);
+        };
+        document.getElementById("btn-repeat-question").addEventListener("click", repeatQuestionHandler);
+        document.getElementById("btn-repeat-inline").addEventListener("click", repeatQuestionHandler);
+
+        // Evaluate Current Answer & Move to Next
+        function recordCurrentResponse() {
+            const qObj = state.questions[state.currentIndex];
+            const rawAnswer = (document.getElementById("answer-transcript-box").value + " " + state.currentInterimTranscript).trim();
+            const elapsedSec = Math.max(2, Math.round((Date.now() - state.questionStartTime) / 1000));
+            const wordsArray = rawAnswer ? rawAnswer.split(/\s+/).filter(Boolean) : [];
+            const wordCount = wordsArray.length;
+
+            // Calculate WPM for this answer (clamped reasonably for typed/short answers)
+            let wpm = 0;
+            if (wordCount > 0) {
+                wpm = Math.round((wordCount / elapsedSec) * 60);
+                wpm = Math.max(65, Math.min(210, wpm));
+            }
+
+            // Keyword Matching & Domain Accuracy Score
+            const lowerAnswer = rawAnswer.toLowerCase();
+            const matchedKeywords = qObj.keywords.filter(kw => lowerAnswer.includes(kw.toLowerCase()));
+            const missingKeywords = qObj.keywords.filter(kw => !lowerAnswer.includes(kw.toLowerCase()));
+
+            let score = 0;
+            if (wordCount === 0) {
+                score = 0;
+            } else {
+                // Keyword coverage accounts for up to 70%, depth/length accounts for up to 30%
+                const keywordRatio = Math.min(1, matchedKeywords.length / Math.max(3, Math.ceil(qObj.keywords.length * 0.45)));
+                const lengthScore = Math.min(30, Math.round((wordCount / 28) * 30));
+                score = Math.min(100, Math.round(keywordRatio * 70 + lengthScore));
+            }
+
+            // Detect Filler Words in this response
+            const detectedFillers = [];
+            FILLER_WORDS_LIST.forEach(filler => {
+                const regex = new RegExp(`\\b${filler}\\b`, "gi");
+                const matches = lowerAnswer.match(regex);
+                if (matches) {
+                    matches.forEach(() => detectedFillers.push(filler));
+                }
+            });
+
+            // Tailored Improvement Tip
+            let tip = "";
+            if (wordCount === 0) {
+                tip = "No response was recorded for this question. In a live viva, attempt to define the core term even if unsure.";
+            } else if (score >= 80) {
+                tip = "Strong, articulate explanation covering key technical terminology and conceptual depth.";
+            } else if (score >= 55) {
+                tip = `Good foundational answer, but try incorporating key terms like: ${missingKeywords.slice(0, 3).join(", ")}.`;
+            } else {
+                tip = `Brief or incomplete explanation. Revise ${qObj.subtopic} and explicitly mention: ${missingKeywords.slice(0, 4).join(", ")}.`;
+            }
+
+            state.responses.push({
+                question: qObj.q,
+                subtopic: qObj.subtopic,
+                answer: rawAnswer || "(No verbal or typed answer recorded)",
+                wordCount,
+                elapsedSec,
+                wpm,
+                score,
+                matchedKeywords,
+                missingKeywords,
+                idealPoints: qObj.idealPoints,
+                fillers: detectedFillers,
+                tip
+            });
+        }
+
+        document.getElementById("btn-submit-next").addEventListener("click", () => {
+            recordCurrentResponse();
+
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex++;
+                loadQuestion(state.currentIndex);
+            } else {
+                finishVivaAndRenderDashboard();
+            }
+        });
+
+        document.getElementById("btn-end-early").addEventListener("click", () => {
+            // Record current question if user typed/spoke anything, and mark remaining as unanswered
+            recordCurrentResponse();
+            for (let i = state.currentIndex + 1; i < state.questions.length; i++) {
+                const qObj = state.questions[i];
+                state.responses.push({
+                    question: qObj.q,
+                    subtopic: qObj.subtopic,
+                    answer: "(Skipped — Viva ended early)",
+                    wordCount: 0,
+                    elapsedSec: 0,
+                    wpm: 0,
+                    score: 0,
+                    matchedKeywords: [],
+                    missingKeywords: qObj.keywords,
+                    idealPoints: qObj.idealPoints,
+                    fillers: [],
+                    tip: `Question skipped. Review ${qObj.subtopic} before your final assessment.`
+                });
+            }
+            finishVivaAndRenderDashboard();
+        });
+
+        // =========================================================
+        // VIEW 3: POST-VIVA ANALYTICS & FEEDBACK ENGINE
+        // =========================================================
+        function finishVivaAndRenderDashboard() {
+            clearInterval(state.callTimerInterval);
+            clearInterval(state.questionTimerInterval);
+            stopMediaDevices();
+
+            updateHeaderStatus("Evaluation Report Ready", "bg-cyan-400");
+            switchView("view-dashboard");
+
+            // Meta Header
+            document.getElementById("report-meta-summary").textContent =
+                `Candidate: ${state.candidateName} • Subject: ${state.subject} • Mode: ${state.mode} (${state.difficulty})`;
+
+            // Aggregate Calculations
+            const totalResponses = state.responses.length;
+            const answeredResponses = state.responses.filter(r => r.wordCount > 0);
+
+            const avgContentScore = totalResponses > 0
+                ? Math.round(state.responses.reduce((sum, r) => sum + r.score, 0) / totalResponses)
+                : 0;
+
+            const avgWpm = answeredResponses.length > 0
+                ? Math.round(answeredResponses.reduce((sum, r) => sum + r.wpm, 0) / answeredResponses.length)
+                : 0;
+
+            // Pronunciation & Clarity Score (Derived from Web Speech confidence + fluency)
+            let clarityScore = 0;
+            if (answeredResponses.length > 0) {
+                if (state.speechConfidenceCount > 0) {
+                    const rawConf = (state.speechConfidenceSum / state.speechConfidenceCount) * 100;
+                    clarityScore = Math.min(98, Math.max(68, Math.round(rawConf)));
+                } else {
+                    // Fallback clarity score if user typed responses without Web Speech confidence
+                    clarityScore = Math.min(94, Math.max(72, 75 + Math.round(avgContentScore * 0.2)));
+                }
+            }
+
+            // Filler Words Aggregation
+            const allFillers = state.responses.flatMap(r => r.fillers);
+            const fillerCounts = {};
+            allFillers.forEach(f => { fillerCounts[f] = (fillerCounts[f] || 0) + 1; });
+
+            // Confidence & Presence Score
+            const cameraBonus = state.cameraAvailable && !state.isCamOff ? 12 : 0;
+            const participationRate = totalResponses > 0 ? (answeredResponses.length / totalResponses) : 0;
+            const confidenceScore = answeredResponses.length === 0
+                ? 25
+                : Math.min(98, Math.round(participationRate * 72 + cameraBonus + (avgContentScore * 0.14)));
+
+            // Overall Readiness Score (Weighted: 60% Content/Topic Mastery, 15% Clarity, 15% Confidence, 10% Pace)
+            const paceAccuracy = avgWpm === 0 ? 0 : Math.max(40, 100 - Math.abs(135 - avgWpm));
+            const overallScore = Math.min(100, Math.round(
+                avgContentScore * 0.60 +
+                clarityScore * 0.15 +
+                confidenceScore * 0.15 +
+                paceAccuracy * 0.10
+            ));
+
+            // 1. Animate Circular Gauge
+            const circle = document.getElementById("readiness-ring-circle");
+            const circumference = 326.72;
+            const offset = circumference - (overallScore / 100) * circumference;
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+
+            document.getElementById("overall-score-number").textContent = overallScore;
+
+            const verdictBadge = document.getElementById("readiness-verdict-badge");
+            const summaryText = document.getElementById("readiness-summary-text");
+            if (overallScore >= 80) {
+                verdictBadge.textContent = "Viva Ready • Distinction Level";
+                verdictBadge.className = "mt-4 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold";
+                summaryText.textContent = "Outstanding conceptual clarity, strong technical vocabulary, and confident vocal delivery.";
+            } else if (overallScore >= 55) {
+                verdictBadge.textContent = "Moderately Prepared • Needs Polish";
+                verdictBadge.className = "mt-4 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold";
+                summaryText.textContent = "Good foundational grasp, though several sub-topics require deeper technical terminology.";
+            } else {
+                verdictBadge.textContent = "Needs Revision • Core Gaps Detected";
+                verdictBadge.className = "mt-4 px-3.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold";
+                summaryText.textContent = "Focus on strengthening fundamental definitions and practicing structured verbal explanations.";
+            }
+
+            // 2. Render Communication & Delivery Metrics
+            document.getElementById("metric-wpm-value").textContent = avgWpm;
+            const wpmPercent = Math.min(100, Math.max(5, Math.round((avgWpm / 200) * 100)));
+            document.getElementById("metric-wpm-bar").style.width = `${wpmPercent}%`;
+            const wpmFeedback = document.getElementById("metric-wpm-feedback");
+            if (avgWpm === 0) {
+                wpmFeedback.textContent = "No spoken words recorded to measure speaking pace.";
+            } else if (avgWpm < 110) {
+                wpmFeedback.textContent = "Slightly slow pace. Practice fluid transitions to project stronger confidence.";
+            } else if (avgWpm <= 155) {
+                wpmFeedback.textContent = "Optimal examiner-friendly pace (120–150 WPM). Clear and easy to follow.";
+            } else {
+                wpmFeedback.textContent = "Slightly fast delivery. Pause briefly between technical points for emphasis.";
+            }
+
+            document.getElementById("metric-clarity-value").textContent = `${clarityScore}%`;
+            document.getElementById("metric-clarity-bar").style.width = `${clarityScore}%`;
+            document.getElementById("metric-clarity-tag").textContent = clarityScore >= 85 ? "Crisp & Clear" : clarityScore >= 70 ? "Good" : "Low Audio";
+
+            document.getElementById("metric-fillers-count").textContent = allFillers.length;
+            const chipsContainer = document.getElementById("filler-words-chips");
+            if (allFillers.length === 0) {
+                chipsContainer.innerHTML = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] text-emerald-300 font-medium">Zero filler words detected!</span>`;
+            } else {
+                chipsContainer.innerHTML = Object.entries(fillerCounts)
+                    .map(([word, count]) => `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-200 font-mono">"${word}" &times;${count}</span>`)
+                    .join("");
+            }
+
+            document.getElementById("metric-confidence-value").textContent = `${confidenceScore}%`;
+            document.getElementById("metric-confidence-bar").style.width = `${confidenceScore}%`;
+            document.getElementById("metric-camera-status").textContent = state.cameraAvailable && !state.isCamOff ? "Webcam Engaged" : "Audio/Text Only";
+
+            // 3. Render Topic-Wise Performance & Lagging Areas
+            const topicBarsContainer = document.getElementById("topic-bars-container");
+            topicBarsContainer.innerHTML = "";
+            const laggingTopics = [];
+            const strongTopics = [];
+
+            state.responses.forEach(resp => {
+                const isStrong = resp.score >= 70;
+                if (isStrong) strongTopics.push(resp.subtopic);
+                else laggingTopics.push(resp.subtopic);
+
+                const barColor = isStrong ? "bg-emerald-400" : resp.score >= 45 ? "bg-amber-400" : "bg-rose-500";
+                const badgeClass = isStrong
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                    : "bg-rose-500/15 text-rose-300 border-rose-500/30";
+                const statusLabel = isStrong ? "Strong" : "Lagging Area";
+
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-2xl bg-slate-900/70 border border-slate-800";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-sm font-semibold text-white">${resp.subtopic}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${badgeClass}">${statusLabel}</span>
+                            <span class="font-mono text-xs font-bold text-slate-200">${resp.score}%</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width: ${resp.score}%"></div>
+                    </div>
+                `;
+                topicBarsContainer.appendChild(card);
+            });
+
+            const laggingCallout = document.getElementById("lagging-summary-callout");
+            const laggingText = document.getElementById("lagging-topics-text");
+            if (laggingTopics.length === 0) {
+                laggingCallout.className = "mt-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-3";
+                laggingCallout.querySelector("h4").className = "text-sm font-bold text-emerald-200";
+                laggingCallout.querySelector("h4").textContent = "All Evaluated Sub-Topics Mastered!";
+                laggingText.className = "text-xs text-emerald-200/80 mt-1 leading-relaxed";
+                laggingText.textContent = `You demonstrated strong command across all covered topics (${strongTopics.join(", ")}). Consider attempting the Advanced difficulty level next.`;
+            } else {
+                laggingCallout.className = "mt-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-start gap-3";
+                laggingCallout.querySelector("h4").className = "text-sm font-bold text-rose-200";
+                laggingCallout.querySelector("h4").textContent = `Priority Lagging Topics to Revise (${laggingTopics.length} Area${laggingTopics.length > 1 ? "s" : ""})`;
+                laggingText.className = "text-xs text-rose-200/80 mt-1 leading-relaxed";
+                laggingText.textContent = `Focus your revision on: ${laggingTopics.join(" • ")}. Review the ideal talking points below to strengthen your keyword coverage.`;
+            }
+
+            // 4. Render Question-by-Question Breakdown
+            const breakdownList = document.getElementById("question-breakdown-list");
+            breakdownList.innerHTML = "";
+
+            state.responses.forEach((resp, idx) => {
+                const scoreColor = resp.score >= 70 ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                    : resp.score >= 45 ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
+                    : "text-rose-400 border-rose-500/30 bg-rose-500/10";
+
+                const matchedHtml = resp.matchedKeywords.length > 0
+                    ? resp.matchedKeywords.map(k => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">&check; ${k}</span>`).join(" ")
+                    : `<span class="text-xs text-slate-500 italic">None matched</span>`;
+
+                const item = document.createElement("div");
+                item.className = "rounded-2xl bg-slate-900/75 border border-slate-800 p-5 space-y-3";
+                item.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-cyan-300 font-mono text-xs font-bold">Q${idx + 1}</span>
+                            <span class="text-xs font-semibold text-violet-300">${resp.subtopic}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-mono text-slate-400">${resp.wordCount} words • ${resp.wpm} WPM</span>
+                            <span class="px-2.5 py-0.5 rounded-lg border font-mono text-xs font-bold ${scoreColor}">Match: ${resp.score}%</span>
+                        </div>
+                    </div>
+
+                    <p class="text-sm sm:text-base font-semibold text-white">${resp.question}</p>
+
+                    <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">Your Recorded Answer:</div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${resp.answer}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div class="p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/20">
+                            <div class="text-[11px] font-semibold text-cyan-300 mb-1">Ideal Viva Key Points:</div>
+                            <p class="text-xs text-slate-300 leading-relaxed">${resp.idealPoints}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex flex-col justify-between">
+                            <div>
+                                <div class="text-[11px] font-semibold text-violet-300 mb-1">AI Examiner Feedback:</div>
+                                <p class="text-xs text-slate-300 leading-relaxed">${resp.tip}</p>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-slate-700/50 flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] text-slate-400 uppercase font-mono mr-1">Keywords Hit:</span>
+                                ${matchedHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                breakdownList.appendChild(item);
+            });
+        }
+
+        // Report Action Buttons
+        document.getElementById("btn-download-pdf").addEventListener("click", () => {
+            window.print();
+        });
+
+        document.getElementById("btn-restart-viva").addEventListener("click", () => {
+            updateHeaderStatus("System Ready", "bg-emerald-400");
+            switchView("view-setup");
+        });
+
+        // Preload TTS voices in browsers that load them asynchronously
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+    </script>
+</body>
+</html>
